@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <!-- Chart.js CDN explicitly scoped -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ AirBook</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2>Admin Dashboard</h2>
+  <p class="subtitle">Global system analytics</p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+    <div class="card" style="padding: 25px; text-align: center; border-left: 5px solid #00c6ff;">
+      <h3 style="color: gray; font-size: 14px; margin-bottom: 10px; display:flex; justify-content:center; gap:5px;"><img src="https://img.icons8.com/m_outlined/200/00c6ff/total-sales-1.png" width="20"/>TOTAL BOOKINGS</h3>
+      <h2 style="font-size: 2.2em; margin:0;"><span id="totalBookings" style="color:#00c6ff;">0</span></h2>
+    </div>
+    <div class="card" style="padding: 25px; text-align: center; border-left: 5px solid lime;">
+      <h3 style="color: gray; font-size: 14px; margin-bottom: 10px; display:flex; justify-content:center; gap:5px;"><img src="https://img.icons8.com/m_outlined/200/32CD32/us-dollar--v1.png" width="20"/>TOTAL REVENUE</h3>
+      <h2 style="font-size: 2.2em; margin:0;"><span id="totalRevenue" style="color:lime;">₹0</span></h2>
+    </div>
+    <div class="card" style="padding: 25px; text-align: center; border-left: 5px solid gold;">
+      <h3 style="color: gray; font-size: 14px; margin-bottom: 10px; display:flex; justify-content:center; gap:5px;"><img src="https://img.icons8.com/m_outlined/200/FFD700/globe.png" width="20"/>POPULAR ROUTE</h3>
+      <h2 style="font-size: 1.5em; margin:0; margin-top:5px;"><span id="topRoute" style="color:gold;">N/A</span></h2>
+    </div>
+  </div>
+
+  <div class="card" style="padding: 20px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.1);">
+    <h3 style="color: white; margin-bottom: 20px; text-align:left;">Booking Distribution</h3>
+    <canvas id="routeChart"></canvas>
+  </div>
+  
+  <div id="bookingList">
+    <table border="1" style="width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.4); border-radius: 10px; overflow: hidden; color: white; text-align: left;">
+      <thead style="background: rgba(0, 198, 255, 0.2); font-size: 1.1em; color: #00c6ff;">
+        <tr>
+          <th style="padding: 15px;">User</th>
+          <th style="padding: 15px;">Route</th>
+          <th style="padding: 15px;">Passengers</th>
+          <th style="padding: 15px;">Method</th>
+          <th style="padding: 15px;">Revenue</th>
+          <th style="padding: 15px;">Status</th>
+        </tr>
+      </thead>
+      <tbody id="adminTable">
+        <!-- Rendered Rows -->
+      </tbody>
+    </table>
+  </div>
+
+  <div id="supportList" style="margin-top: 40px; margin-bottom: 20px;">
+    <h3 style="color: white; font-size: 1.3em; margin-bottom: 15px;">Live Support Helpdesk</h3>
+    <table border="1" style="width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.4); border-radius: 10px; overflow: hidden; color: white; text-align: left;">
+      <thead style="background: rgba(255, 65, 108, 0.2); font-size: 1.1em; color: #ff416c;">
+        <tr>
+          <th style="padding: 15px;">User</th>
+          <th style="padding: 15px;">Query</th>
+          <th style="padding: 15px;">Status</th>
+          <th style="padding: 15px;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="supportTable">
+        <!-- Rendered Rows -->
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top: 40px; margin-bottom: 20px; border: 1px solid rgba(0, 198, 255, 0.3);">
+    <h3 style="color: #00c6ff; font-size: 1.3em; margin-bottom: 15px; text-align: left;">📢 Global Broadcast Terminal</h3>
+    <p style="color: #aaa; font-size: 13px; margin-bottom: 15px; text-align: left;">Send a live notification to every active users' "Travel Alerts" box instantly.</p>
+    
+    <div style="display: flex; gap: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+      <input type="text" id="adminBroadcastMsg" placeholder="e.g., Flight 502 to Dubai is now boarding at Gate 12..." 
+             style="flex:1; padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; font-size: 1em; margin:0;">
+      <button onclick="sendBroadcast()" style="width: auto; background: linear-gradient(45deg, #00c6ff, #0072ff); color: white; border: none; padding: 0 30px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;">🚀 Push Live</button>
+    </div>
+
+    <div id="liveBroadcasts">
+      <!-- Active Broadcasts render here -->
+    </div>
+  </div>
+
+  <button onclick="resetApp()" style="margin-top:20px; background:linear-gradient(45deg, #ff416c, #ff4b2b); max-width: 400px; margin: 20px auto; display:block;">Clear Data & Reset Factory</button>
+</div>
+
+<script>
+
+
+window.onload = function() {
+  checkSession();
+  if(localStorage.getItem("role")!=="admin"){
+    alert("No access");
+    window.location="search.html";
+    return;
+  }
+
+
+  let bookings = getData("bookings");
+  
+  // ✅ AUTO-SEED DEMO DATA if empty (For Viva/Presentation)
+  if (bookings.length === 0) {
+    console.log("SEEDED DEMO DATA FOR PRESENTATION");
+    bookings = [
+      { id:"FLY101", userEmail:"demo@user.com", flight:{from:"Chennai", to:"New Delhi", price:4500}, passengers:[{name:"Demo User"}], totalAmount:4500, status:"Confirmed", paymentMethod:"Card", date: "4/2/2026, 10:00 AM" },
+      { id:"FLY202", userEmail:"test@mail.com", flight:{from:"Dubai", to:"Chennai", price:12000}, passengers:[{name:"John Doe"}, {name:"Jane Doe"}], totalAmount:24000, status:"Confirmed", paymentMethod:"PayPal", date: "4/2/2026, 09:30 AM" },
+      { id:"FLY303", userEmail:"guest@abc.com", flight:{from:"Mumbai", to:"Bangalore", price:3500}, passengers:[{name:"Guest"}], totalAmount:3500, status:"Cancelled", paymentMethod:"UPI", date: "4/1/2026, 04:15 PM" }
+    ];
+    localStorage.setItem("bookings", JSON.stringify(bookings));
+  }
+
+  console.log("ADMIN DATA LOADED:", bookings);
+  
+  const table = document.getElementById("adminTable");
+  let totalRevenue = 0;
+  let activeBookingsCount = 0;
+
+
+  // 📊 Route Chart Object
+  const routeCount = {};
+
+  try {
+    bookings.forEach(b => {
+      if (b.hiddenFromAdmin) return;
+      activeBookingsCount++;
+
+      let amt = b.totalAmount || b.revenue || 0;
+      totalRevenue += amt;
+
+      const row = document.createElement("tr");
+      row.style.borderBottom = "1px solid rgba(255,255,255,0.1)";
+
+      const uEmail = b.userEmail || "Unknown";
+      const fFrom = b.flight ? b.flight.from : "Unknown";
+      const fTo = b.flight ? b.flight.to : "Unknown";
+      const route = `<img src="https://img.icons8.com/color/48/000000/airplane-tail-fin.png" width="16" style="vertical-align:middle; margin-right:5px;"/> ${fFrom} → ${fTo}`;
+      const count = b.passengers ? (Array.isArray(b.passengers) ? b.passengers.length : b.passengers) : 0;
+      const pMethod = b.paymentMethod || "Card";
+      const bStatus = b.status || "Confirmed";
+      const statusColor = bStatus === "Cancelled" ? "red" : "lime";
+
+      let statusHtml = bStatus;
+      if (bStatus === "Cancelled") {
+        statusHtml = `${bStatus} <br><button style="margin-top:5px; background: transparent; border: 1px solid red; color: red; padding: 3px 8px; border-radius: 5px; cursor: pointer; font-size:10px;" onclick="deleteBookingFromAdmin('${b.id}')">Delete</button>`;
+      }
+
+      row.innerHTML = `
+        <td style="padding: 15px;">${uEmail}</td>
+        <td style="padding: 15px;">${route}</td>
+        <td style="padding: 15px;">${count}</td>
+        <td style="padding: 15px;">${pMethod}</td>
+        <td style="padding: 15px; color: ${bStatus === 'Cancelled' ? 'gray' : 'lime'};">₹${Number(amt).toLocaleString("en-IN")}</td>
+        <td style="padding: 15px; color: ${statusColor}; font-weight: bold;">${statusHtml}</td>
+      `;
+      table.appendChild(row);
+
+      // Chart counting
+      const chartRoute = fFrom + "-" + fTo;
+      routeCount[chartRoute] = (routeCount[chartRoute] || 0) + 1;
+    });
+  } catch (err) {
+    console.error("Dashboard Loop Error:", err);
+  }
+
+  document.getElementById("totalBookings").innerText = activeBookingsCount;
+  // Overriding string injection since snippet didn't include Rupee symbol in their span directly but we will append it for safety
+  document.getElementById("totalRevenue").innerText = "₹" + Number(totalRevenue).toLocaleString("en-IN");
+
+  const routeKeys = Object.keys(routeCount);
+  if (routeKeys.length > 0) {
+    try {
+      const mostPopular = routeKeys.reduce((a, b) => routeCount[a] > routeCount[b] ? a : b);
+      document.getElementById("topRoute").innerText = mostPopular;
+    } catch(e) {
+      document.getElementById("topRoute").innerText = "N/A";
+    }
+  } else {
+    document.getElementById("topRoute").innerText = "N/A";
+  }
+
+  // Render Premium Chart (Shielded)
+  try {
+    const canvas = document.getElementById("routeChart");
+    if (!canvas) throw new Error("Canvas not found");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Context 2D not found");
+    
+    let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, "rgba(0, 198, 255, 0.8)");
+    gradient.addColorStop(1, "rgba(0, 198, 255, 0.1)");
+
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: Object.keys(routeCount),
+        datasets: [{
+          label: "Flight Bookings",
+          data: Object.values(routeCount),
+          backgroundColor: gradient,
+          borderColor: "#00c6ff",
+          borderWidth: 2,
+          borderRadius: 5,
+          hoverBackgroundColor: "lime"
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+           legend: { display: false }
+        },
+        scales: {
+          y: { 
+            beginAtZero: true, 
+            grid: { color: "rgba(255,255,255,0.1)" },
+            ticks: { color: "gray" }
+          },
+          x: { 
+            grid: { display: false },
+            ticks: { color: "white" }
+          }
+        }
+      }
+    });
+  } catch(chartErr) {
+    console.error("Dashboard Chart Failure:", chartErr);
+    const canvas = document.getElementById("routeChart");
+    if(canvas) canvas.parentElement.innerHTML += "<p style='color:gray; font-size:12px; text-align:center;'>Chart unavailable (No data or CDN blocked)</p>";
+  }
+
+
+  // SUPPORT TICKET POPULATION (Shielded)
+  try {
+    const supportTickets = getData("supportTickets");
+    const sTable = document.getElementById("supportTable");
+    if(!sTable) throw new Error("Support Table not found");
+    
+    if(supportTickets.length === 0){
+      sTable.innerHTML = "<tr><td colspan='4' style='padding: 20px; text-align: center;'>No support tickets found</td></tr>";
+    }
+
+    supportTickets.forEach(ticket => {
+      const tr = document.createElement("tr");
+      tr.style.borderBottom = "1px solid rgba(255,255,255,0.1)";
+      const statColor = ticket.status === "Open" ? "#ff416c" : "lime";
+      
+      tr.innerHTML = `
+        <td style="padding: 15px;">${ticket.email}</td>
+        <td style="padding: 15px;">${ticket.query}</td>
+        <td style="padding: 15px; color: ${statColor}; font-weight: bold;">${ticket.status}</td>
+        <td style="padding: 15px;" id="action-${ticket.id}">
+          ${ticket.status === "Open" ? `<button style="background: #007bff; border: none; color: white; padding: 5px 15px; border-radius: 5px; cursor: pointer;" onclick="showReplyInput(${ticket.id}, '${ticket.email}')">Reply</button>` : `<button style="background: transparent; border: 1px solid red; color: red; padding: 5px 15px; border-radius: 5px; cursor: pointer;" onclick="deleteTicket(${ticket.id})">Delete</button>`}
+        </td>
+      `;
+      sTable.appendChild(tr);
+    });
+  } catch(supportErr) {
+    console.error("Support Table Failure:", supportErr);
+  }
+
+
+  // Initial render of broadcasts
+  renderBroadcasts();
+};
+
+function showReplyInput(id, email) {
+  const cell = document.getElementById("action-" + id);
+  cell.innerHTML = `
+    <div style="display:flex; gap:5px; flex-direction:column;">
+      <textarea id="replyText-${id}" placeholder="Type message to ${email}..." style="padding:10px; border-radius:5px; background:rgba(255,255,255,0.1); color:white; border:1px solid #007bff; height:60px; font-size:12px;"></textarea>
+      <div style="display:flex; gap:5px;">
+        <button style="background:lime; color:black; padding:5px; border-radius:5px; font-size:11px; font-weight:bold;" onclick="submitReply(${id}, '${email}')">SEND</button>
+        <button style="background:gray; color:white; padding:5px; border-radius:5px; font-size:11px; font-weight:bold;" onclick="location.reload()">CANCEL</button>
+      </div>
+    </div>
+  `;
+}
+
+function submitReply(id, email) {
+  const reply = document.getElementById("replyText-" + id).value.trim();
+  if (!reply) return;
+  
+  let tickets = getData("supportTickets");
+  let t = tickets.find(x => x.id === id);
+  if(t) t.status = "Resolved";
+  localStorage.setItem("supportTickets", JSON.stringify(tickets));
+
+  // Push into the specific user's chatHistory
+  const targetKey = "chatHistory_" + email;
+  let history = JSON.parse(localStorage.getItem(targetKey)) || [];
+  history.push({ text: "👨‍💻 ADMIN STAFF: " + reply, type: "bot" });
+  localStorage.setItem(targetKey, JSON.stringify(history));
+
+  alert("Reply sent successfully!");
+  location.reload();
+}
+
+function deleteTicket(id) {
+  let tickets = JSON.parse(localStorage.getItem("supportTickets")) || [];
+  tickets = tickets.filter(x => x.id !== id);
+  localStorage.setItem("supportTickets", JSON.stringify(tickets));
+  location.reload();
+}
+
+function deleteBookingFromAdmin(id) {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+  let booking = bookings.find(x => x.id === id);
+  if (booking) booking.hiddenFromAdmin = true;
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  location.reload();
+}
+
+// ==========================
+// BROADCAST LOGIC
+// ==========================
+function renderBroadcasts() {
+  let alerts = [];
+  try {
+    alerts = JSON.parse(localStorage.getItem("globalAlerts")) || [];
+  } catch(e) { alerts = []; }
+  
+  const container = document.getElementById("liveBroadcasts");
+  container.innerHTML = "";
+  
+  if(alerts.length === 0){
+    container.innerHTML = "<p style='color: gray; font-style: italic;'>No active broadcasts.</p>";
+    return;
+  }
+  
+  alerts.forEach(alertBox => {
+    const div = document.createElement("div");
+    div.style.background = "rgba(0,0,0,0.4)";
+    div.style.color = "white";
+    div.style.padding = "15px";
+    div.style.marginBottom = "10px";
+    div.style.borderRadius = "5px";
+    div.style.borderLeft = "5px solid #00c6ff";
+    div.style.display = "flex";
+    div.style.justifyContent = "space-between";
+    div.style.alignItems = "center";
+    
+    div.innerHTML = `
+      <span>🔔 ${alertBox.msg}</span>
+      <button onclick="deleteBroadcast(${alertBox.id})" style="background: transparent; border: 1px solid red; color: red; padding: 5px 15px; border-radius: 5px; cursor: pointer;">Delete</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function sendBroadcast() {
+  const input = document.getElementById("adminBroadcastMsg");
+  const msg = input.value.trim();
+  if(!msg) return;
+  
+  let alerts = [];
+  try {
+    alerts = JSON.parse(localStorage.getItem("globalAlerts")) || [];
+  } catch(e) { alerts = []; }
+  
+  alerts.push({ id: Date.now(), msg: msg });
+  localStorage.setItem("globalAlerts", JSON.stringify(alerts));
+  
+  input.value = "";
+  renderBroadcasts();
+  alert("Broadcast published globally to all clients!");
+}
+
+function deleteBroadcast(id) {
+  let alerts = [];
+  try {
+    alerts = JSON.parse(localStorage.getItem("globalAlerts")) || [];
+  } catch(e) { alerts = []; }
+  
+  alerts = alerts.filter(x => x.id !== id);
+  localStorage.setItem("globalAlerts", JSON.stringify(alerts));
+  renderBroadcasts();
+}
+</script>
+
+</body>
+</html>

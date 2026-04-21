@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ SKYFLY</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2>AVAILABLE FLIGHTS</h2>
+  <div id="flights"></div>
+</div>
+
+<script src="js/flights.js"></script>
+
+<script>
+window.onload = function(){
+
+  const container = document.getElementById("flights");
+
+  let search = null;
+  try {
+    search = JSON.parse(localStorage.getItem("search"));
+  } catch(e) {
+    search = null;
+  }
+
+  console.log("Search:", search);
+
+  if(!search){
+    container.innerHTML = "<h3>No search data found in explicit storage hook</h3>";
+    return;
+  }
+
+  const flights = getFlights(search.from, search.to, search.date);
+
+  console.log("Flights:", flights);
+
+  if(!flights || flights.length === 0){
+    container.innerHTML = "<h3>No flights found for this explicit route query.</h3>";
+    return;
+  }
+
+  flights.forEach(f=>{
+    container.innerHTML += `
+      <div style="background:#222;padding:25px;margin:20px;border-radius:15px; border: 1px solid rgba(255,255,255,0.2);">
+        <h3 style="color: #00c6ff;">${f.airline} - ${f.flightNo}</h3>
+        <p style="font-size: 1.2em;"><b>${f.departure}</b> ${f.from} → <b>${f.arrival}</b> ${f.to}</p>
+        
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-top:15px;">
+            <h4 style="color: #00ffcc; font-size: 1.5em; margin: 0;">₹${f.price}</h4>
+            <button style="background: linear-gradient(45deg, #00c6ff, #0072ff); color: white; padding: 12px 25px; border:none; border-radius: 10px; font-weight: bold; cursor: pointer;" onclick="selectFlight(${f.id})">Select Seat</button>
+        </div>
+      </div>
+    `;
+  });
+
+};
+
+function selectFlight(id){
+  const search = JSON.parse(localStorage.getItem("search"));
+  const flights = getFlights(search.from, search.to, search.date);
+  
+  const selected = flights.find(f => parseInt(f.id) === parseInt(id));
+  
+  if(selected) {
+    localStorage.setItem("flight", JSON.stringify(selected));
+    window.location.href = "seats.html";
+  } else {
+    alert("Flight error mismatch");
+  }
+}
+</script>
+
+</body>
+</html>

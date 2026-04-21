@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane2.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ AirBook</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2>Search Flights</h2>
+  <p class="subtitle">Find the best flights for your journey</p>
+
+  <div class="card" style="max-width: 500px; margin: auto;">
+    <select id="from">
+      <option value="Any">Any City (From)</option>
+      <optgroup label="Domestic">
+        <option value="Chennai">Chennai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Kolkata">Kolkata</option>
+        <option value="Pune">Pune</option>
+        <option value="Ahmedabad">Ahmedabad</option>
+        <option value="Jaipur">Jaipur</option>
+        <option value="Goa">Goa</option>
+      </optgroup>
+      <optgroup label="International">
+        <option value="Dubai">Dubai</option>
+        <option value="Doha">Doha</option>
+        <option value="Frankfurt">Frankfurt</option>
+        <option value="London">London</option>
+        <option value="New York">New York</option>
+        <option value="Singapore">Singapore</option>
+        <option value="Paris">Paris</option>
+        <option value="Tokyo">Tokyo</option>
+        <option value="Sydney">Sydney</option>
+      </optgroup>
+    </select>
+
+    <select id="to">
+      <option value="Any">Any City (To)</option>
+      <optgroup label="Domestic">
+        <option value="Delhi">Delhi</option>
+        <option value="Chennai">Chennai</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Bangalore">Bangalore</option>
+        <option value="Kolkata">Kolkata</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Pune">Pune</option>
+        <option value="Ahmedabad">Ahmedabad</option>
+        <option value="Jaipur">Jaipur</option>
+        <option value="Goa">Goa</option>
+      </optgroup>
+      <optgroup label="International">
+        <option value="Dubai">Dubai</option>
+        <option value="Doha">Doha</option>
+        <option value="Frankfurt">Frankfurt</option>
+        <option value="London">London</option>
+        <option value="New York">New York</option>
+        <option value="Singapore">Singapore</option>
+        <option value="Paris">Paris</option>
+        <option value="Tokyo">Tokyo</option>
+        <option value="Sydney">Sydney</option>
+      </optgroup>
+    </select>
+
+    <div class="row">
+      <select id="type">
+        <option value="Any">Any Flight Type</option>
+        <option value="Domestic">Domestic</option>
+        <option value="International">International</option>
+      </select>
+      
+      <select id="sort">
+        <option value="none">Sort by Price</option>
+        <option value="low">Low to High</option>
+        <option value="high">High to Low</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <input id="date" type="date">
+      <select id="count">
+        <option value="1">1 Passenger</option>
+        <option value="2">2 Passengers</option>
+        <option value="3">3 Passengers</option>
+        <option value="4">4 Passengers</option>
+      </select>
+    </div>
+
+    <button onclick="searchFlights()">Search Flights</button>
+  </div>
+
+  <div id="historyBox" style="max-width: 500px; margin: 20px auto; display: none;">
+    <h3 style="color: #00ffcc; text-align: left; font-size: 14px;">Recent Searches</h3>
+    <div id="searchHistory" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;"></div>
+  </div>
+
+  <!-- SPECIAL PARTNERS -->
+  <section class="partners">
+    <h2>🤝 Our Special Travel Partners</h2>
+    <div class="partner-list">
+      <div class="partner-card">
+        <h3>🚖 Sharbeshtaxies</h3>
+        <p>Reliable airport pickup & drop services</p>
+        <span class="contact">📞 +91 90000 11111</span>
+        <a href="#" onclick="alert('Opening WhatsApp with Sharbeshtaxies...')">💬 Chat Now</a>
+      </div>
+
+      <div class="partner-card">
+        <h3>🌍 Bala Travel Trips</h3>
+        <p>Complete travel packages</p>
+        <span class="contact">📞 +91 90000 22222</span>
+        <a href="#" onclick="alert('Opening WhatsApp with Bala Trips...')">💬 Chat Now</a>
+      </div>
+
+      <div class="partner-card">
+        <h3>🏨 Charukesh Stay & Services</h3>
+        <p>Rooms, stays & premium services</p>
+        <span class="contact">💬 WhatsApp: +91 90000 33333</span>
+        <a href="#" onclick="alert('Opening WhatsApp with Charukesh Stay...')">💬 Chat Now</a>
+      </div>
+    </div>
+    <p class="note">*Demo partner integrations for presentation purpose</p>
+  </section>
+
+  <div class="info-box">
+    <h3>Travel Alerts</h3>
+    <div id="liveAlerts">
+      <p>🌧 Delhi: Heavy Rain</p>
+      <p>⚠ Middle East: Airspace Delay</p>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onload = function() { checkSession(); };
+
+function searchFlights(){
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const date = document.getElementById("date").value;
+  const count = document.getElementById("count").value;
+  
+  if (from === to && from !== "Any") {
+    alert("Origin and Destination cannot be the exact same city!");
+    return;
+  }
+  
+  const typeNode = document.getElementById("type");
+  const internationalCities = ["Dubai", "Doha", "Frankfurt", "London", "New York", "Singapore", "Paris", "Tokyo", "Sydney"];
+  
+  if (internationalCities.includes(from) || internationalCities.includes(to)) {
+    typeNode.value = "International";
+  } else if (from !== "Any" && to !== "Any") {
+    typeNode.value = "Domestic";
+  }
+
+  const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { email: "guest" };
+
+  localStorage.setItem("search", JSON.stringify({
+    from: from,
+    to: to,
+    date: date,
+    count: count
+  }));
+
+  // Store in search history mapped exactly to user boundaries
+  const historyKey = "searchHistory_" + currentUser.email;
+  let history = JSON.parse(localStorage.getItem(historyKey)) || [];
+  // Add new search element to front of history mapping
+  history.unshift({ from, to, date });
+  // Keep it limited so it isn't ugly
+  if(history.length > 5) history.pop();
+  localStorage.setItem(historyKey, JSON.stringify(history));
+
+  // ✅ REDIRECT
+  window.location.href = "flights.html";
+}
+
+function loadHistory() {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { email: "guest" };
+  const historyKey = "searchHistory_" + currentUser.email;
+  let history = JSON.parse(localStorage.getItem(historyKey)) || [];
+  if (history.length > 0) {
+    document.getElementById("historyBox").style.display = "block";
+    const historyContainer = document.getElementById("searchHistory");
+    history.forEach(h => {
+      const chip = document.createElement("div");
+      chip.style.padding = "5px 12px";
+      chip.style.background = "rgba(255,255,255,0.1)";
+      chip.style.borderRadius = "20px";
+      chip.style.fontSize = "12px";
+      chip.style.cursor = "pointer";
+      chip.innerHTML = `${h.from} ✈ ${h.to}`;
+      chip.onclick = () => {
+        document.getElementById("from").value = h.from;
+        document.getElementById("to").value = h.to;
+      };
+      historyContainer.appendChild(chip);
+    });
+  }
+}
+
+function loadAlerts() {
+  let alerts = [];
+  try {
+    const data = localStorage.getItem("globalAlerts");
+    alerts = data ? JSON.parse(data) : [];
+  } catch (e) {
+    console.error("Alert Load Error", e);
+    alerts = [];
+  }
+  
+  const container = document.getElementById("liveAlerts");
+  if(!container) return;
+  
+  if(alerts.length > 0) {
+    container.innerHTML = "";
+    alerts.forEach(a => {
+      const p = document.createElement("p");
+      p.innerHTML = `🔔 ${a.msg}`;
+      container.appendChild(p);
+    });
+  }
+}
+
+// Ensure load triggers properly via proxy wrapper mapped specifically for checking session + history
+const oldOnload = window.onload;
+window.onload = function() {
+  if (oldOnload) oldOnload();
+  loadHistory();
+  loadAlerts();
+};
+</script>
+
+</body>
+</html>

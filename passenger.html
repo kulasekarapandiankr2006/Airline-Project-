@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ SKYFLY</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2>Passenger Manifest</h2>
+  <p class="subtitle">Complete profile for all travelers</p>
+
+  <div style="max-width:600px; margin: auto; text-align: right; margin-bottom: 15px;">
+    <label style="color:white; font-size: 14px; cursor: pointer;">
+      <input type="checkbox" onclick="copyAddress()"> Same address as Passenger 1
+    </label>
+  </div>
+
+  <div id="passengers" style="max-width:600px; margin: auto;"></div>
+  
+  <div class="card" style="max-width:600px; margin: 20px auto;">
+    <button onclick="savePassengers()">Continue to Payment</button>
+  </div>
+</div>
+
+<script>
+window.onload = function() { 
+  checkSession(); 
+  const search = getData("search");
+  const count = search ? parseInt(search.count) : 1;
+  const type = search ? search.type : "Domestic";
+  const seats = JSON.parse(localStorage.getItem("seat")) || [];
+  const container = document.getElementById("passengers");
+
+  const currentUserStr = localStorage.getItem("currentUser");
+  const currentUserObj = currentUserStr ? JSON.parse(currentUserStr) : { name: "" };
+
+  for(let i=1; i<=count; i++){
+    const seatAssigned = seats[i-1] || "Unassigned";
+    const defaultName = (i === 1 && currentUserObj.name) ? currentUserObj.name : "";
+
+    let html = `
+      <div class="card" style="text-align: left; padding: 25px;">
+        <h3 style="margin-bottom:15px; color:#00c6ff;">Passenger ${i} (Seat: ${seatAssigned})</h3>
+        
+        <div class="row">
+          <input placeholder="Full Name" id="name${i}" value="${defaultName}">
+          <input placeholder="Phone Number" id="phone${i}">
+        </div>
+        
+        <input placeholder="Address" id="address${i}">
+        
+        <div class="row">
+          <select id="gender${i}">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="food${i}">
+            <option value="Veg Meal">Veg Meal</option>
+            <option value="Non-Veg Meal">Non-Veg Meal</option>
+            <option value="No Meal">No Meal</option>
+          </select>
+        </div>
+        
+        <input type="number" placeholder="Passenger Age" id="age${i}" style="margin-top: 10px;" min="1" max="100">
+    `;
+
+    if(type === "International"){
+      html += `<input placeholder="Passport Number" id="passport${i}" style="margin-top: 10px;">`;
+    }
+    
+    html += `</div>`;
+    container.innerHTML += html;
+  }
+};
+
+function savePassengers(){
+  const search = getData("search");
+  const count = search ? parseInt(search.count) : 1;
+  const seats = JSON.parse(localStorage.getItem("seat")) || [];
+  let passengers = [];
+
+  for(let i=1; i<=count; i++){
+    passengers.push({
+      name: document.getElementById("name"+i).value,
+      phone: document.getElementById("phone"+i).value,
+      address: document.getElementById("address"+i).value,
+      gender: document.getElementById("gender"+i).value,
+      age: document.getElementById("age"+i).value || "N/A",
+      food: document.getElementById("food"+i).value,
+      passport: document.getElementById("passport"+i)?.value || "",
+      seat: seats[i-1] || "Unassigned"
+    });
+  }
+
+  saveData("passenger", passengers);
+  loading("payment.html");
+}
+
+function copyAddress(){
+  const addr = document.getElementById("address1").value;
+  const count = getData("search") ? parseInt(getData("search").count) : 1;
+
+  for(let i=2; i<=count; i++){
+    document.getElementById("address"+i).value = addr;
+  }
+}
+</script>
+
+</body>
+</html>

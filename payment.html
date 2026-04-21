@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <video class="bg-video" autoplay muted loop>
+    <source src="assets/plane.mp4" type="video/mp4">
+  </video>
+  <div class="navbar">
+    <div class="logo">✈ SKYFLY</div>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="container">
+    <h2>Secure Payment</h2>
+    <p class="subtitle">Complete your booking</p>
+
+    <div class="row" style="max-width: 800px; margin: auto; align-items: flex-start; flex-wrap: wrap;">
+      
+      <!-- Summary Box -->
+      <div class="card" style="flex:1; min-width:300px; text-align: left;">
+        <h3 style="color:#00ffcc; text-align:left;">Order Summary</h3>
+        <p id="summary" style="margin-top:15px; line-height:1.8; color:#ccc;"></p>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+        
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+        
+        <div class="offers" style="font-size:12px; color:#aaa; line-height:1.6; margin-bottom:15px; background: rgba(0,0,0,0.2); padding:10px; border-radius:8px;">
+          <p style="color:white; margin-bottom:5px;">🔥 Available Bank Promos:</p>
+          <p>💳 HDFC Card - 10% OFF (HDFC10)</p>
+          <p>💳 ICICI Credit Card - 5% OFF (ICICI5)</p>
+          <p>💳 SBI Card - 15% OFF (SBI15)</p>
+          <p>💳 AXIS Card - 10% OFF (AXIS10)</p>
+          <p>💳 KOTAK Card - 7% OFF (KOTAK7)</p>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <input id="coupon" placeholder="Coupon Code" style="margin:0;">
+          <button onclick="applyCoupon()" style="width:100px; margin:0; padding:10px;">Apply</button>
+        </div>
+        <p id="discountText" style="color:#00ffcc; font-size:12px; margin-top:10px; font-weight:bold;"></p>
+      </div>
+
+      <!-- Payment Box -->
+      <div class="card" style="flex:1.5; min-width:350px;">
+        <div class="tabs">
+          <button onclick="showTab('card')">Card</button>
+          <button onclick="showTab('upi')">UPI</button>
+          <button onclick="showTab('wallet')">Wallet</button>
+        </div>
+
+        <div id="card-payment" class="payment-box">
+          <style>
+          .card-container {
+            perspective: 1000px;
+            margin-bottom: 20px;
+          }
+          .flip-card {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: 0.6s;
+          }
+          .flip-card.flip {
+            transform: rotateY(180deg);
+          }
+          .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 20px;
+            background: linear-gradient(45deg,#1e3c72,#2a5298);
+            color: white;
+            box-sizing: border-box;
+          }
+          .back {
+            transform: rotateY(180deg);
+          }
+          .back .strip {
+            background: black;
+            height: 40px;
+            width: 100%;
+            margin-left: -20px;
+            margin-top: 20px;
+          }
+          </style>
+
+          <div class="card-container">
+            <div class="flip-card" id="flipCard">
+              <div class="front">
+                <h3 id="cardNumber" style="letter-spacing: 2px; margin-top:20px;">**** **** **** ****</h3>
+                <p id="cardName" style="margin-top: 30px;">YOUR NAME</p>
+              </div>
+              <div class="back">
+                <div class="strip"></div>
+                <p style="text-align: right; background: white; color: black; padding: 5px; width: 50px; float: right; margin-top: 10px; margin-right: 10px;">
+                  <span id="cvvDisplay">***</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <input id="num" placeholder="Card Number" oninput="detectCard(); updateCard()" maxlength="16">
+          <p id="cardType" style="color:gold; font-size:12px; margin-top:-5px; margin-bottom:10px;">Card Type</p>
+          <input id="name" placeholder="Card Holder Name" oninput="updateCard()">
+          <div class="row">
+             <input id="exp" placeholder="MM/YY" oninput="updateCard()" maxlength="5">
+             <input id="cvv" placeholder="CVV" maxlength="3">
+          </div>
+          <button onclick="payNow()">Pay Now</button>
+        </div>
+
+        <div id="upi" class="payment-box" style="display:none">
+          <div style="display:flex; justify-content:center; margin-bottom:15px; background:white; padding:10px; border-radius:10px; width:max-content; margin-left:auto; margin-right:auto;">
+            <div id="upiQR"></div>
+          </div>
+          <input placeholder="Enter UPI ID (example@upi)">
+          <button onclick="activePaymentMethod='UPI'; payNow()">Pay via UPI</button>
+        </div>
+        
+        <div id="wallet" class="payment-box" style="display:none">
+          <input id="voucher" placeholder="Enter 16-Digit Gift Voucher Code">
+          <button onclick="applyVoucher()" style="margin-bottom: 20px; background: rgba(255,255,255,0.1);">Apply Gift Voucher</button>
+          <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+          <button onclick="activePaymentMethod='Wallet'; payWallet()">Pay via Digital Wallet</button>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <audio id="successSound" src="https://www.fesliyanstudios.com/play-mp3/387"></audio>
+
+  <script>
+    let discount = 0;
+    let giftAmount = 0;
+    let basePrice = 0;
+    let passengerCount = 1;
+    let flightObj = null;
+
+    window.onload = function() { 
+      checkSession(); 
+      // STRICT BARRIER: If they hit BACK after paying, eject to Homepage!
+      if (!getData("passenger")) {
+        window.location.replace("index.html");
+        return;
+      }
+      flightObj = getData("flight");
+      const search = getData("search");
+      passengerCount = search ? parseInt(search.count) : 1;
+      basePrice = flightObj ? flightObj.price : 0;
+      updateSummary();
+
+      new QRCode(document.getElementById("upiQR"), {
+        text: "upi://pay?pa=skyfly@upi&pn=SkyFly&am=5000",
+        width: 120,
+        height: 120
+      });
+    };
+
+    let activePaymentMethod = "Card";
+
+    function showTab(type){
+      document.getElementById("card-payment").style.display = type==="card" ? "block":"none";
+      document.getElementById("upi").style.display = type==="upi" ? "block":"none";
+      document.getElementById("wallet").style.display = type==="wallet" ? "block":"none";
+      activePaymentMethod = type.charAt(0).toUpperCase() + type.slice(1);
+    }
+
+    function detectCard(){
+      const num = document.getElementById("num").value;
+      let type = "Unknown";
+      if(num.startsWith("4")) type = "VISA";
+      else if(num.startsWith("5")) type = "MASTERCARD";
+      document.getElementById("cardType").innerText = type;
+    }
+
+    function updateCard(){
+      const num = document.getElementById("num").value || "**** **** **** ****";
+      const name = document.getElementById("name").value || "YOUR NAME";
+
+      document.getElementById("cardNumber").innerText = num;
+      document.getElementById("cardName").innerText = name.toUpperCase();
+    }
+
+    function applyCoupon(){
+      const code = document.getElementById("coupon").value;
+
+      if(code === "HDFC10") discount = 0.1;
+      else if(code === "ICICI5") discount = 0.05;
+      else if(code === "SBI15") discount = 0.15;
+      else if(code === "AXIS10") discount = 0.1;
+      else if(code === "KOTAK7") discount = 0.07;
+      else if(code === "NEWUSER") discount = 0.2;
+      else {
+        alert("Invalid coupon");
+        return;
+      }
+
+      document.getElementById("discountText").innerText = "Coupon Applied - " + (discount * 100).toFixed(0) + "% off!";
+      updateSummary();
+    }
+
+    function applyVoucher(){
+      const code = document.getElementById("voucher").value.trim();
+      if(code === "1111111111111111"){
+        giftAmount = 5000;
+        alert("₹5000 Gift Voucher Applied!");
+        document.getElementById("discountText").innerText = "₹5000 Gift Voucher Applied!";
+        updateSummary();
+      } else {
+        alert("Invalid Voucher");
+      }
+    }
+
+    function updateSummary() {
+      const totalPrice = basePrice * passengerCount;
+      const discountAmount = totalPrice * discount;
+      const finalPrice = totalPrice - discountAmount - giftAmount;
+
+      let html = `
+        <strong>Passengers:</strong> ${passengerCount} <br>
+        <strong>Base Price:</strong> ₹${Number(basePrice).toLocaleString("en-IN")} <br>
+        ${discount > 0 ? "<strong>Discount:</strong> -₹" + Number(discountAmount.toFixed(0)).toLocaleString("en-IN") + " <br>" : ""}
+        ${giftAmount > 0 ? "<strong>Gift Voucher:</strong> -₹5,000 <br>" : ""}
+        <br>
+      `;
+
+      if(finalPrice < 0){
+        html += `<strong>Total:</strong> <span style="color:lime; font-size:1.2em;">₹0</span> 
+                 <br><span style="color:gray;font-size:0.9em;">(Voucher balance: ₹${Math.abs(finalPrice).toLocaleString("en-IN")})</span>`;
+      } else {
+        html += `<strong>Total:</strong> <span style="color:gold; font-size:1.2em;">₹${Number(finalPrice.toFixed(0)).toLocaleString("en-IN")}</span>`;
+      }
+
+      document.getElementById("summary").innerHTML = html;
+    }
+
+    function payNow(){
+      const currentUserStr = localStorage.getItem("currentUser");
+      const currentUser = currentUserStr ? JSON.parse(currentUserStr) : { email: "guest@example.com" };
+      
+      const selectedFlight = getData("flight");
+      const passengers = getData("passenger");
+      const selectedSeats = JSON.parse(localStorage.getItem("seat"));
+
+      let allBookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+      // ✅ Calculate total
+      let totalAmount = selectedFlight.price * passengers.length;
+
+      // ✅ Create booking object
+      const booking = {
+        id: "FLY" + Date.now(),
+        userEmail: currentUser.email,
+        flight: selectedFlight,
+        passengers: passengers,
+        seats: selectedSeats,
+        totalAmount: totalAmount,
+        status: "Confirmed",
+        paymentMethod: activePaymentMethod,
+        date: new Date().toLocaleString()
+      };
+
+      // GET OLD DATA
+      let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+      // ADD NEW
+      bookings.push(booking);
+
+      // SAVE
+      localStorage.setItem("bookings", JSON.stringify(bookings));
+
+      // Save bookingId (for boarding pass)
+      localStorage.setItem("bookingId", booking.id);
+      
+      // ALSO SAVE LATEST
+      localStorage.setItem("latestBooking", JSON.stringify(booking));
+
+      console.log("BOOKING SAVED:", bookings);
+
+      // DROP TRANSACTION PAYLOADS (Prevents Back-Button Checkout Looping)
+      localStorage.removeItem("passenger");
+      localStorage.removeItem("seat");
+
+      try {
+        if(window.event && window.event.target) {
+          window.event.target.disabled = true;
+          window.event.target.innerText = "Processing...";
+        }
+      } catch(e) {}
+
+      document.getElementById("successSound").play();
+      showSuccess();
+    }
+
+    function showSuccess() {
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <div class="popup">
+          <h2>✅ Booking Confirmed</h2>
+          <p>Your ticket has been successfully booked!</p>
+          <button onclick="window.location.replace('boardingpass.html')">OK</button>
+        </div>
+      `;
+      document.body.appendChild(div);
+    }
+
+    const flipCard = document.getElementById("flipCard");
+    const cvvInput = document.getElementById("cvv");
+
+    cvvInput.addEventListener("focus", () => {
+      flipCard.classList.add("flip");
+    });
+
+    cvvInput.addEventListener("blur", () => {
+      flipCard.classList.remove("flip");
+    });
+
+    cvvInput.addEventListener("input", () => {
+      document.getElementById("cvvDisplay").innerText = cvvInput.value;
+    });
+
+    function payWallet(){ payNow(); }
+  </script>
+</body>
+</html>

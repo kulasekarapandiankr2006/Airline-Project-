@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <style>
+    .bookings-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .booking-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 20px;
+      color: white;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      transition: 0.3s;
+      text-align: left;
+    }
+
+    .booking-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .route {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .booking-id {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .booking-details {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .price {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #00ffcc;
+    }
+
+    .status {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-left: 10px;
+      font-weight: bold;
+      color: white;
+    }
+    .status.Confirmed { background: rgba(0, 128, 0, 0.7); border: 1px solid lime; }
+    .status.Cancelled { background: rgba(255, 0, 0, 0.7); border: 1px solid red; }
+    .status.N-A { background: gray; }
+
+    .cancel-btn {
+      background: rgba(255, 0, 0, 0.6);
+      border: 1px solid red;
+      color: white;
+      padding: 5px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-top: 10px;
+      float: right;
+    }
+    .cancel-btn:hover { background: red; }
+  </style>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ SKYFLY</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2 style="text-shadow: 0 0 10px rgba(0,198,255,0.5);">My Bookings</h2>
+  <p class="subtitle">Your upcoming and past flights</p>
+
+  <div id="myBookingsContainer" class="bookings-container"></div>
+  
+  <button style="margin-top: 30px; background: rgba(255,255,255,0.1);" onclick="window.location='search.html'">Book Another Flight</button>
+</div>
+
+<script>
+window.onload = function() {
+  checkSession();
+
+  const container = document.getElementById("myBookingsContainer");
+
+  const currentUser = JSON.parse(localStorage.getItem("currentUser")) || { email: localStorage.getItem("userEmail") };
+  const allBookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  const myBookings = allBookings.filter(
+    b => b.userEmail === currentUser.email
+  );
+
+  if (myBookings.length === 0) {
+    container.innerHTML = "<h2>No bookings yet ✈</h2>";
+  } else {
+    // Reverse array to show newest bookings at the top
+    myBookings.reverse().forEach(b => {
+      const card = document.createElement("div");
+      card.className = "booking-card";
+      
+      const fromC = b.flight ? b.flight.from : "Unknown";
+      const toC = b.flight ? b.flight.to : "Unknown";
+      const paxCount = b.passengers ? (Array.isArray(b.passengers) ? b.passengers.length : b.passengers) : 0;
+      const seatStr = b.seats ? (Array.isArray(b.seats) ? b.seats.join(", ") : b.seats) : "N/A";
+      const amtStr = Number(b.totalAmount || b.revenue || 0).toLocaleString("en-IN");
+      const bStatus = b.status || "Confirmed";
+      
+      let dateString = b.date || new Date().toISOString();
+      let dt = new Date(dateString);
+      if(isNaN(dt)) dt = new Date();
+      const formattedDate = dt.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+
+      let cancelHtml = "";
+      if (bStatus !== "Cancelled") {
+        cancelHtml = `
+          <button class="cancel-btn" onclick="cancelBooking('${b.id}'); this.disabled=true; this.innerText='Cancelling...';">Cancel Ticket</button>
+          <button class="cancel-btn" style="background: rgba(0, 198, 255, 0.4); border: 1px solid #00c6ff; margin-right: 8px;" onclick="localStorage.setItem('latestBooking', JSON.stringify(allBookings.find(x => x.id === '${b.id}'))); window.location.href='boardingpass.html';">View Boarding Pass</button>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="route" style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="display:flex; align-items:center; gap:8px;"><img src="https://img.icons8.com/color/48/000000/airplane-tail-fin.png" width="24" height="24" style="border-radius:4px;"/> ${fromC} → ${toC}</span>
+          <span class="status ${bStatus}">${bStatus}</span>
+        </div>
+        <div class="booking-id" style="margin-top: 5px;">ID: ${b.id}</div>
+
+        <div class="booking-details">
+          👥 Passengers: ${paxCount} <br>
+          💺 Seats: ${seatStr} <br>
+          📅 ${formattedDate}
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div class="price">₹${amtStr}</div>
+          ${cancelHtml}
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+  }
+};
+
+function cancelBooking(id) {
+  let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+  const booking = bookings.find(b => b.id === id);
+  if (!booking) return;
+
+  const totalPassengers = booking.passengers ? (Array.isArray(booking.passengers) ? booking.passengers.length : 1) : 1;
+
+  if (totalPassengers > 1 && booking.status !== "Cancelled") {
+    let choice = prompt(
+      `You have ${totalPassengers} tickets.\nType:\n1 → Cancel ONE Ticket\n2 → Cancel ALL Tickets`
+    );
+
+    if (choice === "1") {
+      if(Array.isArray(booking.passengers)) booking.passengers.pop();
+      if(Array.isArray(booking.seats)) booking.seats.pop();
+
+      const refund = Math.floor(booking.totalAmount / totalPassengers);
+      booking.totalAmount -= refund;
+
+      alert(`1 ticket cancelled.\nRefund: ₹${refund}\nWill be credited in 5-7 business days`);
+
+      if (booking.passengers.length === 0) {
+        booking.status = "Cancelled";
+      }
+    }
+    else if (choice === "2") {
+      booking.status = "Cancelled";
+      booking.refund = "Refund will be credited within 5-7 business days";
+      alert(`All tickets cancelled.\nRefund: ₹${booking.totalAmount}\nWill be credited in 5-7 business days`);
+    }
+    else {
+      return; // Cancelled prompt
+    }
+  } else {
+    // Single passenger fallback or already cancelled
+    if (booking.status === "Cancelled") return;
+    booking.status = "Cancelled";
+    booking.refund = "Refund will be credited within 5-7 business days";
+    alert(`Ticket cancelled. Refund: ₹${booking.totalAmount}\nWill be credited in 5-7 business days.`);
+  }
+
+  localStorage.setItem("bookings", JSON.stringify(bookings));
+  location.reload();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* ✅ CSS (Fix Alignment + PDF Friendly) */
+    #ticket {
+      width: 800px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: Arial, sans-serif;
+      color: black;
+      margin: auto;
+    }
+
+    /* CSS is now shifted globally to style.css per instructions, retaining local safety structures */
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px dashed #ccc;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .ticket-header h2 { margin: 0; color: #0072ff; }
+
+    .ticket-body {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      text-align: left;
+    }
+
+    .ticket-body div { border: 1px solid #ddd; padding: 10px; border-radius: 8px; }
+    .ticket-body p { margin: 0; font-size: 13px; color: gray; }
+    .ticket-body h3 { margin: 5px 0 0 0; font-size: 18px; }
+
+    .qr-container { margin-top: 20px; display: flex; justify-content: center; }
+  </style>
+</head>
+<body onload="checkSession(); loadTicket();">
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ AirBook</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container" style="padding-bottom: 50px;">
+  <h2 style="text-shadow: 0 0 10px rgba(0,198,255,0.5);">Digital Boarding Pass</h2>
+  <p class="subtitle">Ready for departure</p>
+
+  <div id="ticketsContainer"></div>
+
+  <div class="card" style="max-width:800px; margin: 30px auto; display: flex; justify-content: space-between; gap: 15px; background:transparent;">
+    <!-- DOWNLOAD BUTTON EXPLICITLY PROVIDED -->
+    <button style="background: linear-gradient(45deg, #11998e, #38ef7d); flex: 1;" onclick="downloadPDF()">Download All Tickets PDF</button>
+    <button style="background: linear-gradient(45deg, #f2994a, #f2c94c); flex: 1; color: black;" onclick="alert('Ticket sent to email!')">Send to Email</button>
+    <button style="background: rgba(255,255,255,0.1); flex: 1;" onclick="loading('mybookings.html')">View My Bookings</button>
+  </div>
+</div>
+
+<script src="js/boarding.js"></script>
+
+<script>
+  // ⏱ Boarding Time + Countdown Injection mapped manually per spec
+  const flightTime = new Date().getTime() + 3600000; // +1 hr
+  
+  setInterval(() => {
+    const now = new Date().getTime();
+    const diff = flightTime - now;
+  
+    if (diff > 0) {
+      const min = Math.floor(diff / 60000);
+      const sec = Math.floor((diff % 60000) / 1000);
+      document.getElementById("countdown").innerText = "Boarding in " + min + " min " + sec + " sec";
+    } else {
+      document.getElementById("countdown").innerText = "Boarding Now!";
+    }
+  }, 1000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confirmation</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<video autoplay muted loop playsinline class="bg-video">
+  <source src="assets/plane2.mp4" type="video/mp4" />
+</video>
+<div class="overlay"></div>
+
+<div class="center">
+  <div class="glass search-box">
+    <h2>Booking Confirmed ✈</h2>
+    <p>Your payment was successful!</p>
+    <div id="confirmDetails"></div>
+    <button class="btn" onclick="window.location.href='boardingpass.html'">View Boarding Pass</button>
+    <button class="btn" style="margin-top:10px" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const flight = getData('flight');
+  const passenger = getData('passenger');
+  const seat = getData('seat') || (passenger && passenger.seat);
+  const bookingId = getData('bookingId');
+  const detailEl = document.getElementById('confirmDetails');
+
+  if (!flight || !passenger || !bookingId) {
+    detailEl.innerHTML = '<p>Missing booking data. Please start again.</p>';
+  } else {
+    detailEl.innerHTML = `
+      <p><strong>Passenger:</strong> ${passenger.name}</p>
+      <p><strong>Flight:</strong> ${flight.airline} - ${flight.flightNo}</p>
+      <p><strong>Route:</strong> ${flight.from} → ${flight.to}</p>
+      <p><strong>Date:</strong> ${flight.date}</p>
+      <p><strong>Seat:</strong> ${seat}</p>
+      <p><strong>Price:</strong> ₹${flight.price}</p>
+      <p><strong>Booking ID:</strong> ${bookingId}</p>
+    `;
+  }
+</script>
+</body>
+</html>

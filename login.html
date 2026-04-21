@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+  <video class="bg-video" autoplay muted loop>
+    <source src="assets/plane.mp4" type="video/mp4">
+  </video>
+
+  <div class="container" style="max-width: 400px; margin-top: 10vh;">
+    <div class="card">
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Login to SKYFLY</p>
+
+      <input id="email" placeholder="Email">
+      <div style="position: relative;">
+        <input id="password" type="password" placeholder="Password" style="padding-right: 40px;">
+        <span onclick="const p=document.getElementById('password'); if(p.type==='password'){p.type='text';this.innerText='🙈';}else{p.type='password';this.innerText='👁️';}" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none;">👁️</span>
+      </div>
+
+      <button onclick="login()">Login</button>
+      <p onclick="window.location='signup.html'" style="cursor:pointer; margin-top:15px; color:#ccc;">Don't have an account? Sign Up</p>
+    </div>
+  </div>
+
+</body>
+</html>

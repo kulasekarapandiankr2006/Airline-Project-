@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+<video class="bg-video" autoplay muted loop>
+  <source src="assets/plane.mp4" type="video/mp4">
+</video>
+
+<div class="navbar">
+  <div class="logo">✈ SKYFLY</div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+  <h2>Select Your Seat(s)</h2>
+  <p class="subtitle" id="seatCount">0 / X selected</p>
+
+  <div class="card legend">
+    <span>🟦 Economy</span>
+    <span>🟨 Business</span>
+    <span>⬛ Booked</span>
+  </div>
+
+  <div class="plane-head"></div>
+  <div id="seats"></div>
+  
+  <div class="card" style="max-width:300px; margin: 20px auto;">
+    <button onclick="confirmSeat()">Confirm</button>
+  </div>
+</div>
+
+<script>
+window.onload = function() { checkSession(); updateCounter(); };
+
+const container = document.getElementById("seats");
+let selectedSeats = [];
+const searchData = getData("search");
+const count = searchData ? parseInt(searchData.count) : 1;
+const allBookings = JSON.parse(localStorage.getItem("bookings")) || [];
+let dynamicBookings = [];
+
+allBookings.forEach(b => {
+  if (b.status !== "Cancelled" && b.seats) {
+    if (Array.isArray(b.seats)) dynamicBookings.push(...b.seats);
+    else dynamicBookings.push(b.seats);
+  }
+});
+
+const staticBookedSeats = ["1A", "1B", "1C", "2F", "3D", "5D", "10F", "12B", "15A", "18E", "20B", "20C"];
+const bookedSeats = [...new Set([...staticBookedSeats, ...dynamicBookings])];
+
+const rows = 20;
+const cols = ["A","B","C","D","E","F"];
+
+function updateCounter() {
+  document.getElementById("seatCount").innerText = selectedSeats.length + " / " + count + " selected";
+}
+
+for (let i = 1; i <= rows; i++) {
+  const rowDiv = document.createElement("div");
+  rowDiv.style.display = "flex";
+  rowDiv.style.justifyContent = "center";
+  rowDiv.style.margin = "8px";
+
+  cols.forEach((col, index) => {
+    if(index === 2){
+      const gap = document.createElement("div");
+      gap.style.width = "30px";
+      rowDiv.appendChild(gap);
+    }
+    const seat = document.createElement("div");
+    const seatNo = i + col;
+    seat.classList.add("seat");
+    seat.innerText = seatNo;
+
+    if(i <= 3){ seat.classList.add("business"); }
+    else{ seat.classList.add("economy"); }
+
+    if(bookedSeats.includes(seatNo)){ seat.classList.add("booked"); }
+
+    // DYNAMIC INTERACTIVE SEAT TOOLTIPS
+    let seatType = "Middle Seat";
+    if (index === 0 || index === 5) seatType = "Window Seat";
+    if (index === 2 || index === 3) seatType = "Aisle Seat";
+    
+    let travelClass = i <= 3 ? "Business Class" : "Economy";
+    let statusText = bookedSeats.includes(seatNo) ? "(Unavailable)" : "(Available)";
+    
+    seat.title = `Row ${i}, ${seatType}\n${travelClass} ${statusText}`;
+
+    seat.onclick = () => {
+      if(seat.classList.contains("booked")) return;
+      const seatNoStr = seat.innerText;
+
+      if(selectedSeats.includes(seatNoStr)){
+        selectedSeats = selectedSeats.filter(s => s !== seatNoStr);
+        seat.classList.remove("selected");
+        updateCounter();
+        return;
+      }
+
+      if(selectedSeats.length >= count){
+        alert("You can only select " + count + " seats");
+        return;
+      }
+
+      selectedSeats.push(seatNoStr);
+      seat.classList.add("selected");
+      updateCounter();
+    };
+    rowDiv.appendChild(seat);
+  });
+  container.appendChild(rowDiv);
+}
+
+function confirmSeat(){
+  if(selectedSeats.length !== count){
+    alert("Please select exactly " + count + " seats.");
+    return;
+  }
+  localStorage.setItem("seat", JSON.stringify(selectedSeats));
+  loading("passenger.html");
+}
+</script>
+
+</body>
+</html>
